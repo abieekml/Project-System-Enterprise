@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProcureX — Enterprise ERP System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+<!-- ===== SIDEBAR OVERLAY (mobile) ===== -->
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div style="font-size:22px;flex-shrink:0;">⚡</div>
+    <div>
+      <div class="logo-text">ProcureX</div>
+      <div class="logo-sub">Enterprise ERP</div>
+    </div>
+  </div>
+
+  <nav>
+    <div class="nav-group">
+      <div class="nav-label">Overview</div>
+      <div class="nav-item active" id="nav-dashboard" onclick="App.navigate('dashboard', this)">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label-text">Dashboard</span>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Modul ERP</div>
+      <div class="nav-item" id="nav-production" onclick="App.navigate('production', this)">
+        <span class="nav-icon">🏭</span>
+        <span class="nav-label-text">Production</span>
+      </div>
+      <div class="nav-item" id="nav-purchasing" onclick="App.navigate('purchasing', this)">
+        <span class="nav-icon">🛒</span>
+        <span class="nav-label-text">Purchasing</span>
+        <span class="nav-badge" id="pr-badge">3</span>
+      </div>
+      <div class="nav-item" id="nav-inventory" onclick="App.navigate('inventory', this)">
+        <span class="nav-icon">📦</span>
+        <span class="nav-label-text">Inventory</span>
+        <span class="nav-badge" style="background:var(--gold)" id="inv-badge">2</span>
+      </div>
+      <div class="nav-item" id="nav-sales" onclick="App.navigate('sales', this)">
+        <span class="nav-icon">📈</span>
+        <span class="nav-label-text">Sales & Marketing</span>
+      </div>
+      <div class="nav-item" id="nav-finance" onclick="App.navigate('finance', this)">
+        <span class="nav-icon">💰</span>
+        <span class="nav-label-text">Finance</span>
+      </div>
+      <div class="nav-item" id="nav-hr" onclick="App.navigate('hr', this)">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label-text">Human Resource</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="avatar">AK</div>
+      <div class="user-info">
+        <div class="user-name">Abi Kamal</div>
+        <div class="user-role">System Administrator</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ===== MAIN ===== -->
+<div class="main" id="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;flex:1;">
+      <div class="icon-btn" onclick="UI.toggleSidebar()" style="font-size:14px;">☰</div>
+      <div>
+        <div class="page-title" id="page-title">Dashboard</div>
+        <div class="breadcrumb">
+          <span>Home</span><span>›</span>
+          <span id="breadcrumb-current" style="color:var(--text);">Dashboard</span>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn" id="theme-btn" onclick="UI.toggleTheme()" title="Toggle Theme">☀️</div>
+      <div class="icon-btn" onclick="UI.toast('🔔','3 notifikasi baru')">🔔<span class="notif-dot"></span></div>
+      <div class="icon-btn" onclick="UI.toast('⚙️','Pengaturan dibuka')">⚙️</div>
+      <div class="avatar" style="cursor:pointer;" onclick="UI.toast('👤','Profil Abi Kamal')">AK</div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page-section active" id="page-dashboard">
+      <div class="stats-grid" id="dash-stats"></div>
+      <div style="margin-bottom:12px;">
+        <div class="card-title" style="margin-bottom:12px;">🗂️ Semua Modul ERP</div>
+        <div class="module-hub" id="module-hub"></div>
+      </div>
+      <div class="grid-3-1">
+        <div class="card fade-up">
+          <div class="card-header">
+            <div class="card-title">🧾 Purchase Order Terbaru</div>
+            <button class="btn btn-ghost btn-sm" onclick="App.navigate('purchasing')">Lihat Semua</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>No. PO</th><th>Supplier</th><th>Jumlah</th><th>Status</th><th>Tanggal</th></tr></thead>
+              <tbody id="dash-recent-po"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card fade-up">
+          <div class="card-header"><div class="card-title">🕐 Aktivitas</div></div>
+          <div class="card-body"><div class="timeline" id="dash-activity"></div></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card fade-up">
+          <div class="card-header">
+            <div class="card-title">📈 Pengeluaran Bulanan</div>
+            <select class="filter" style="font-size:12px;padding:5px 8px;" onchange="Dashboard.render()">
+              <option value="2025">2025</option><option value="2024">2024</option>
+            </select>
+          </div>
+          <div class="card-body">
+            <div class="chart-bars" id="spending-chart"></div>
+            <div id="spending-chart-labels" style="display:flex;justify-content:space-between;margin-top:4px;"></div>
+            <div class="divider"></div>
+            <div class="flex items-center gap-2">
+              <div style="width:10px;height:10px;border-radius:3px;background:var(--accent);"></div>
+              <span class="text-sm text-muted">Pengeluaran Aktual</span>
+              <div style="width:10px;height:10px;border-radius:3px;background:var(--surface2);border:1px solid var(--border);margin-left:12px;"></div>
+              <span class="text-sm text-muted">Target Budget</span>
+            </div>
+          </div>
+        </div>
+        <div class="card fade-up">
+          <div class="card-header"><div class="card-title">🗂️ Kategori Pembelian</div></div>
+          <div class="card-body">
+            <div class="donut-wrap">
+              <svg width="120" height="120" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="45" fill="none" stroke="var(--surface2)" stroke-width="18"/>
+                <circle cx="60" cy="60" r="45" fill="none" stroke="#2563eb" stroke-width="18" stroke-dasharray="113 170" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+                <circle cx="60" cy="60" r="45" fill="none" stroke="#f59e0b" stroke-width="18" stroke-dasharray="64 219" stroke-dashoffset="-113" transform="rotate(-90 60 60)"/>
+                <circle cx="60" cy="60" r="45" fill="none" stroke="#10b981" stroke-width="18" stroke-dasharray="51 232" stroke-dashoffset="-177" transform="rotate(-90 60 60)"/>
+                <circle cx="60" cy="60" r="45" fill="none" stroke="#f97316" stroke-width="18" stroke-dasharray="55 228" stroke-dashoffset="-228" transform="rotate(-90 60 60)"/>
+                <text x="60" y="56" text-anchor="middle" fill="var(--text)" font-family="Syne" font-weight="700" font-size="14">142</text>
+                <text x="60" y="70" text-anchor="middle" fill="var(--muted)" font-size="9">PO Total</text>
+              </svg>
+              <div class="donut-legend">
+                <div class="legend-item"><div class="legend-dot" style="background:#2563eb"></div>Elektronik<span class="legend-val">40%</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div>Alat Tulis<span class="legend-val">23%</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div>Furnitur<span class="legend-val">18%</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:#f97316"></div>Lainnya<span class="legend-val">19%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PRODUCTION ── -->
+    <div class="page-section" id="page-production">
+      <div class="stats-grid" id="prod-stats"></div>
+      <div class="sub-tabs" id="prod-tabs"></div>
+      <div id="prod-content"></div>
+    </div>
+
+    <!-- ── PURCHASING ── -->
+    <div class="page-section" id="page-purchasing">
+      <div class="sub-tabs" id="purch-tabs"></div>
+      <div id="purch-content"></div>
+    </div>
+
+    <!-- ── INVENTORY ── -->
+    <div class="page-section" id="page-inventory">
+      <div class="stats-grid" id="inv-stats"></div>
+      <div class="sub-tabs" id="inv-tabs"></div>
+      <div id="inv-content"></div>
+    </div>
+
+    <!-- ── SALES ── -->
+    <div class="page-section" id="page-sales">
+      <div class="stats-grid" id="sales-stats"></div>
+      <div class="sub-tabs" id="sales-tabs"></div>
+      <div id="sales-content"></div>
+    </div>
+
+    <!-- ── FINANCE ── -->
+    <div class="page-section" id="page-finance">
+      <div class="stats-grid" id="fin-stats"></div>
+      <div class="sub-tabs" id="fin-tabs"></div>
+      <div id="fin-content"></div>
+    </div>
+
+    <!-- ── HR ── -->
+    <div class="page-section" id="page-hr">
+      <div class="stats-grid" id="hr-stats"></div>
+      <div class="sub-tabs" id="hr-tabs"></div>
+      <div id="hr-content"></div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+
+<!-- ===== MODALS ===== -->
+
+<!-- Purchase Request -->
+<div class="modal-overlay" id="modal-pr">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📝 Buat Purchase Request</div>
+      <button class="btn btn-ghost btn-sm" onclick="UI.closeModal('modal-pr')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="approval-steps">
+        <div class="approval-step current"><div class="step-circle">1</div><div class="step-label">Buat PR</div></div>
+        <div class="approval-step"><div class="step-circle">2</div><div class="step-label">Review Mgr</div></div>
+        <div class="approval-step"><div class="step-circle">3</div><div class="step-label">Approval</div></div>
+        <div class="approval-step"><div class="step-circle">4</div><div class="step-label">PO</div></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Pemohon</label><input class="form-input" value="Abi Kamal" readonly></div>
+        <div class="form-group"><label class="form-label">Departemen</label>
+          <select class="form-input"><option>IT</option><option>Finance</option><option>Operations</option><option>HR</option><option>Marketing</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Tanggal Dibutuhkan</label><input type="date" class="form-input"></div>
+        <div class="form-group"><label class="form-label">Prioritas</label>
+          <select class="form-input"><option>Normal</option><option>Tinggi</option><option>Urgent</option></select>
+        </div>
+      </div>
+      <div class="form-row single"><div class="form-group"><label class="form-label">Keterangan</label><textarea class="form-input" placeholder="Deskripsi kebutuhan..."></textarea></div></div>
+      <div class="divider"></div>
+      <div class="flex items-center gap-2 mb-4">
+        <strong style="font-size:13px;">Detail Item</strong>
+        <button class="btn btn-ghost btn-sm ml-auto" onclick="Purchasing.addPRItem()">＋ Tambah Item</button>
+      </div>
+      <div class="items-table">
+        <table>
+          <thead><tr><th>Nama Item</th><th>Qty</th><th>Satuan</th><th>Est. Harga</th><th>Total</th><th></th></tr></thead>
+          <tbody id="pr-items">
+            <tr>
+              <td><input class="form-input" placeholder="Nama item..." oninput="Purchasing.calcPRTotal()"></td>
+              <td><input type="number" class="form-input" value="1" min="1" style="width:60px" oninput="Purchasing.calcPRTotal()"></td>
+              <td><select class="form-input" style="width:80px"><option>Unit</option><option>Pcs</option><option>Box</option><option>Set</option></select></td>
+              <td><input type="number" class="form-input" placeholder="0" oninput="Purchasing.calcPRTotal()"></td>
+              <td class="item-total text-green font-bold">Rp 0</td>
+              <td><button class="btn btn-danger btn-sm" onclick="this.closest('tr').remove();Purchasing.calcPRTotal()">✕</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="flex items-center" style="justify-content:flex-end;gap:8px;margin-top:8px;">
+        <span class="text-muted text-sm">Total Estimasi:</span>
+        <span class="font-bold text-green" id="pr-grand-total" style="font-size:16px;font-family:'Syne',sans-serif;">Rp 0</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="UI.closeModal('modal-pr')">Batal</button>
+      <button class="btn btn-ghost" onclick="Purchasing.savePR('draft')">Simpan Draft</button>
+      <button class="btn btn-primary" onclick="Purchasing.savePR('submit')">Submit PR</button>
+    </div>
+  </div>
+</div>
+
+<!-- Purchase Order -->
+<div class="modal-overlay" id="modal-po">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🛒 Buat Purchase Order</div>
+      <button class="btn btn-ghost btn-sm" onclick="UI.closeModal('modal-po')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Ref. Purchase Request</label><select class="form-input" id="po-pr-ref"></select></div>
+        <div class="form-group"><label class="form-label">Supplier</label>
+          <select class="form-input"><option>PT. Maju Bersama</option><option>CV. Karya Mandiri</option><option>PT. Tech Solusi</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Tanggal Order</label><input type="date" class="form-input"></div>
+        <div class="form-group"><label class="form-label">Exp. Delivery</label><input type="date" class="form-input"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Syarat Pembayaran</label>
+          <select class="form-input"><option>NET 30</option><option>NET 14</option><option>COD</option><option>Advance 50%</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Alamat Pengiriman</label><input class="form-input" placeholder="Jl. ..."></div>
+      </div>
+      <div class="divider"></div>
+      <div class="flex items-center gap-2 mb-4">
+        <strong style="font-size:13px;">Item PO</strong>
+        <button class="btn btn-ghost btn-sm ml-auto" onclick="Purchasing.addPOItem()">＋ Item</button>
+      </div>
+      <div class="items-table">
+        <table>
+          <thead><tr><th>Item</th><th>Qty</th><th>Satuan</th><th>Harga</th><th>Diskon</th><th>Total</th><th></th></tr></thead>
+          <tbody id="po-items">
+            <tr>
+              <td><input class="form-input" placeholder="Nama item..."></td>
+              <td><input type="number" class="form-input" value="1" style="width:60px"></td>
+              <td><select class="form-input" style="width:80px"><option>Pcs</option><option>Unit</option><option>Box</option></select></td>
+              <td><input type="number" class="form-input" placeholder="0" oninput="Purchasing.calcPOTotal()"></td>
+              <td><input type="number" class="form-input" placeholder="0%" style="width:70px" oninput="Purchasing.calcPOTotal()"></td>
+              <td class="text-green font-bold">Rp 0</td>
+              <td><button class="btn btn-danger btn-sm" onclick="this.closest('tr').remove()">✕</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="text-align:right;margin-top:8px;">
+        <div>Subtotal: <span class="font-bold" id="po-subtotal">Rp 0</span></div>
+        <div>PPN 11%: <span class="font-bold" id="po-tax">Rp 0</span></div>
+        <div class="divider"></div>
+        <div>Total: <span class="font-bold text-green" id="po-grand-total" style="font-size:18px;font-family:'Syne',sans-serif;">Rp 0</span></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="UI.closeModal('modal-po')">Batal</button>
+      <button class="btn btn-primary" onclick="Purchasing.savePO()">Buat PO</button>
+    </div>
+  </div>
+</div>
+
+<!-- Supplier -->
+<div class="modal-overlay" id="modal-supplier">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🏭 Tambah Supplier</div>
+      <button class="btn btn-ghost btn-sm" onclick="UI.closeModal('modal-supplier')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nama Perusahaan</label><input class="form-input" placeholder="PT. ..."></div>
+        <div class="form-group"><label class="form-label">Kode Supplier</label><input class="form-input" placeholder="SUP-XXX"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">PIC / Kontak</label><input class="form-input" placeholder="Nama PIC"></div>
+        <div class="form-group"><label class="form-label">No. Telepon</label><input class="form-input" placeholder="08xx-xxxx-xxxx"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" placeholder="supplier@email.com"></div>
+        <div class="form-group"><label class="form-label">NPWP</label><input class="form-input" placeholder="00.000.000.0-000.000"></div>
+      </div>
+      <div class="form-row single"><div class="form-group"><label class="form-label">Alamat</label><textarea class="form-input" placeholder="Alamat lengkap..."></textarea></div></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Kategori Produk</label>
+          <select class="form-input"><option>Elektronik</option><option>Alat Tulis</option><option>Furnitur</option><option>IT Equipment</option><option>Bahan Baku</option><option>Lainnya</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Syarat Pembayaran</label>
+          <select class="form-input"><option>NET 30</option><option>NET 14</option><option>COD</option><option>Advance</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="UI.closeModal('modal-supplier')">Batal</button>
+      <button class="btn btn-primary" onclick="Purchasing.saveSupplier()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Work Order -->
+<div class="modal-overlay" id="modal-wo">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ Buat Work Order</div>
+      <button class="btn btn-ghost btn-sm" onclick="UI.closeModal('modal-wo')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nama Produk</label><input class="form-input" placeholder="Nama produk..."></div>
+        <div class="form-group"><label class="form-label">Quantity</label><input type="number" class="form-input" placeholder="0" min="1"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Departemen</label>
+          <select class="form-input"><option>Assembly</option><option>Fabrication</option><option>Finishing</option><option>QC</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Prioritas</label>
+          <select class="form-input"><option>Normal</option><option>High</option><option>Urgent</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Tanggal Mulai</label><input type="date" class="form-input"></div>
+        <div class="form-group"><label class="form-label">Target Selesai</label><input type="date" class="form-input"></div>
+      </div>
+      <div class="form-row single"><div class="form-group"><label class="form-label">Catatan Produksi</label><textarea class="form-input" placeholder="Instruksi produksi..."></textarea></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="UI.closeModal('modal-wo')">Batal</button>
+      <button class="btn btn-primary" onclick="UI.closeModal('modal-wo');UI.toast('⚙️','Work Order berhasil dibuat!')">Buat WO</button>
+    </div>
+  </div>
+</div>
+
+<!-- Item Katalog -->
+<div class="modal-overlay" id="modal-item">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📦 Tambah Item Katalog</div>
+      <button class="btn btn-ghost btn-sm" onclick="UI.closeModal('modal-item')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Kode Item</label><input class="form-input" placeholder="ITM-XXX"></div>
+        <div class="form-group"><label class="form-label">Nama Item</label><input class="form-input" placeholder="Nama item..."></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Kategori</label>
+          <select class="form-input"><option>Elektronik</option><option>Alat Tulis</option><option>Furnitur</option><option>IT Equipment</option><option>Bahan Baku</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Satuan</label>
+          <select class="form-input"><option>Unit</option><option>Pcs</option><option>Box</option><option>Set</option><option>Rim</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Harga Estimasi (Rp)</label><input type="number" class="form-input" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">Stok Minimum</label><input type="number" class="form-input" placeholder="0"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="UI.closeModal('modal-item')">Batal</button>
+      <button class="btn btn-primary" onclick="UI.closeModal('modal-item');UI.toast('📦','Item berhasil ditambahkan!')">Simpan Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sales Order -->
+<div class="modal-overlay" id="modal-so">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📈 Buat Sales Order</div>
+      <button class="btn btn-ghost btn-sm" onclick="UI.closeModal('modal-so')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Customer</label>
+          <select class="form-input"><option>PT. Abadi Jaya</option><option>CV. Berkah Mandiri</option><option>PT. Mitra Usaha</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Tanggal Order</label><input type="date" class="form-input"></div>
+      </div>
+      <div class="form-row single"><div class="form-group"><label class="form-label">Item & Deskripsi</label><textarea class="form-input" placeholder="Item, qty, spesifikasi..."></textarea></div></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Total (Rp)</label><input type="number" class="form-input" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">Down Payment (%)</label><input type="number" class="form-input" placeholder="0" min="0" max="100"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="UI.closeModal('modal-so')">Batal</button>
+      <button class="btn btn-primary" onclick="UI.closeModal('modal-so');UI.toast('📈','Sales Order berhasil dibuat!')">Buat SO</button>
+    </div>
+  </div>
+</div>
+
+<!-- Invoice -->
+<div class="modal-overlay" id="modal-invoice">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🧾 Input Invoice</div>
+      <button class="btn btn-ghost btn-sm" onclick="UI.closeModal('modal-invoice')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">No. Invoice</label><input class="form-input" placeholder="INV-XXXX"></div>
+        <div class="form-group"><label class="form-label">Ref. PO</label>
+          <select class="form-input"><option>PO-2025-001</option><option>PO-2025-002</option><option>PO-2025-003</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Tanggal Invoice</label><input type="date" class="form-input"></div>
+        <div class="form-group"><label class="form-label">Jatuh Tempo</label><input type="date" class="form-input"></div>
+      </div>
+      <div class="form-row single"><div class="form-group"><label class="form-label">Jumlah (Rp)</label><input type="number" class="form-input" placeholder="0"></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="UI.closeModal('modal-invoice')">Batal</button>
+      <button class="btn btn-primary" onclick="UI.closeModal('modal-invoice');UI.toast('🧾','Invoice berhasil disimpan!')">Simpan Invoice</button>
+    </div>
+  </div>
+</div>
+
+<!-- GRN -->
+<div class="modal-overlay" id="modal-grn">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📦 Input Penerimaan Barang</div>
+      <button class="btn btn-ghost btn-sm" onclick="UI.closeModal('modal-grn')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">No. PO</label>
+          <select class="form-input"><option>PO-2025-001</option><option>PO-2025-002</option><option>PO-2025-003</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Tanggal Terima</label><input type="date" class="form-input"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">No. Surat Jalan</label><input class="form-input" placeholder="SJ-XXXX"></div>
+        <div class="form-group"><label class="form-label">Kondisi Barang</label>
+          <select class="form-input"><option>Baik</option><option>Parsial</option><option>Rusak</option></select>
+        </div>
+      </div>
+      <div class="form-row single"><div class="form-group"><label class="form-label">Catatan</label><textarea class="form-input" placeholder="Catatan penerimaan..."></textarea></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="UI.closeModal('modal-grn')">Batal</button>
+      <button class="btn btn-primary" onclick="UI.closeModal('modal-grn');UI.toast('📦','Penerimaan barang dicatat!')">Simpan GRN</button>
+    </div>
+  </div>
+</div>
+
+<!-- Employee -->
+<div class="modal-overlay" id="modal-emp">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">👤 Tambah Karyawan</div>
+      <button class="btn btn-ghost btn-sm" onclick="UI.closeModal('modal-emp')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nama Lengkap</label><input class="form-input" placeholder="Nama karyawan..."></div>
+        <div class="form-group"><label class="form-label">ID Karyawan</label><input class="form-input" placeholder="EMP-XXX"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Jabatan</label><input class="form-input" placeholder="Jabatan..."></div>
+        <div class="form-group"><label class="form-label">Departemen</label>
+          <select class="form-input"><option>IT</option><option>Finance</option><option>Operations</option><option>HR</option><option>Marketing</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Tgl Bergabung</label><input type="date" class="form-input"></div>
+        <div class="form-group"><label class="form-label">Gaji Pokok (Rp)</label><input type="number" class="form-input" placeholder="0"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="UI.closeModal('modal-emp')">Batal</button>
+      <button class="btn btn-primary" onclick="UI.closeModal('modal-emp');UI.toast('👥','Karyawan berhasil ditambahkan!')">Simpan</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div class="toast-container" id="toast-container"></div>
+
+
+<!-- ===== SCRIPTS ===== -->
+<!-- Core -->
+<script src="js/data.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+
+<!-- Modules -->
+<script src="js/modules/dashboard.js"></script>
+<script src="js/modules/production.js"></script>
+<script src="js/modules/purchasing.js"></script>
+<script src="js/modules/inventory.js"></script>
+<script src="js/modules/sales.js"></script>
+<script src="js/modules/finance.js"></script>
+<script src="js/modules/hr.js"></script>
+
+<!-- Init -->
+<script>
+  window.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+
+</body>
+</html>
