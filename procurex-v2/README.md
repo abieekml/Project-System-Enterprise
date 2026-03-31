@@ -1,6 +1,5 @@
 # ProcureX — Enterprise ERP System
 
-> Desain original ProcureX dipertahankan sepenuhnya, dikembangkan ke 6 modul ERP lengkap dengan struktur folder yang rapi.
 
 ---
 
@@ -57,17 +56,3 @@ procurex/
 - **Persistent** — tema & state sidebar tersimpan di `localStorage`
 - **Modular** — setiap modul adalah object JS tersendiri di file terpisah
 
-## 🚀 Cara Menjalankan
-
-### Opsi 1 — Live Server (direkomendasikan)
-```bash
-# VS Code: klik kanan index.html → Open with Live Server
-# atau dengan Python:
-python -m http.server 8080
-# buka: http://localhost:8080
-```
-
-### Opsi 2 — Buka langsung (tanpa server)
-Karena semua asset lokal (CSS/JS file terpisah), browser modern memerlukan
-server lokal untuk fetch file lintas-origin. Gunakan Live Server atau Python
-HTTP server di atas.
